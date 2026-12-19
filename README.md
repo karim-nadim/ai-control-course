@@ -25,16 +25,16 @@ TEST_REPORT.md                what was tested and the results
 
 ## Using it in Google Colab
 
-**1. Put the repository on GitHub**, then edit one line in the setup cell of each notebook (or in `tools/build_week09.py`, then rebuild):
+**1. Repository address.** The setup cell of each notebook downloads the simulator from this address (set in `tools/build_week09.py`; change it there and rebuild if the repository moves or is renamed):
 
 ```python
-COURSE_REPO_RAW = "https://raw.githubusercontent.com/YOUR-GITHUB-USER/YOUR-REPO/main"
+COURSE_REPO_RAW = "https://raw.githubusercontent.com/karim-nadim/ai-control-course/main"
 ```
 
-**2. Open a notebook in Colab** with a link of this form (works for public repositories):
+**2. Open the student notebook in Colab** with this link (works because the repository is public):
 
 ```
-https://colab.research.google.com/github/YOUR-GITHUB-USER/YOUR-REPO/blob/main/notebooks/week09_gain_scheduling_student.ipynb
+https://colab.research.google.com/github/karim-nadim/ai-control-course/blob/main/notebooks/week09_gain_scheduling_student.ipynb
 ```
 
 **3. Run the setup cell.** It looks for `course_sim.py` next to the notebook, then one folder up, and otherwise downloads it from `COURSE_REPO_RAW` (one small file, about 40 KB). Students can then use `import course_sim as cs`.
