@@ -1,0 +1,7 @@
+numpy
+scipy
+pandas
+matplotlib
+scikit-learn
+# for running tests and notebooks locally (not needed in Colab):
+# pytest nbclient nbformat ipykernel
