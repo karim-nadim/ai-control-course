@@ -1,6 +1,6 @@
 # AI-Driven Control and Adaptive Manufacturing Systems — course code
 
-Simulators and tutorial notebooks for the GUC elective *AI-Driven Control and Adaptive Manufacturing Systems*.
+Simulators, data module and tutorial notebooks for the GUC elective *AI-Driven Control and Adaptive Manufacturing Systems*.
 Everything runs on the free Google Colab tier with numpy, scipy, pandas, matplotlib and scikit-learn (no extra installs).
 
 > The simulators are **simplified textbook models with illustrative parameter values**. They are not models of a specific commercial 3D printer or conveyor.
@@ -9,29 +9,29 @@ Everything runs on the free Google Colab tier with numpy, scipy, pandas, matplot
 
 ```
 course_sim.py                 the simulator module (both machines, PID, closed-loop runner, metrics)
+course_data.py                loads, renames and checks the datasets in data/ (Weeks 3, 5, 6, 8)
 requirements.txt              libraries (all pre-installed in Colab)
+data/                         ai4i2020.csv, 3dprinter.csv (outline Section 5)
 notebooks/
-  week09_gain_scheduling_student.ipynb      student version (blanks + checks)
-  week09_gain_scheduling_instructor.ipynb   instructor version (solutions, saved outputs, teaching notes)
-figures/
-  week09/                     expected plots of the Week 9 notebook
-  simulator_checks/           reference plots of the hot end (offset, windup, step tests)
-data/                         datasets of outline Section 5 (empty for now)
-tests/test_course_sim.py      unit tests (pytest)
-tools/                        notebook builder, test scripts, figure scripts
-docs/simulator_design_notes.md  equations, parameters, interface, references
-TEST_REPORT.md                what was tested and the results
+  week03_ml_workflow_student.ipynb          Week 3: data and the ML workflow (AI4I)
+  week05_trees_forests_student.ipynb        Week 5: decision trees, random forests, boosting (AI4I)
+  week06_model_evaluation_student.ipynb     Week 6: confusion matrix, cross-validation, cost threshold (AI4I)
+  week08_supervisory_control_student.ipynb  Week 8: AI supervisor selects print settings + hot-end setpoint
+  week09_gain_scheduling_student.ipynb      Week 9: gain scheduling (conveyor)
+tests/                        unit tests (pytest): test_course_sim.py, test_course_data.py
 ```
+
+Instructor notebooks (solutions), the notebook builders (`tools/`), the expected figures and the test reports are kept in the instructor's private folder, not in this repository.
 
 ## Using it in Google Colab
 
-**1. Repository address.** The setup cell of each notebook downloads the simulator from this address (set in `tools/build_week09.py`; change it there and rebuild if the repository moves or is renamed):
+**1. Repository address.** The setup cell of each notebook downloads the simulator from this address (set in `tools/build_week09.py` and, for the data notebooks, in `tools/nbbuild.py`; change it there and rebuild if the repository moves or is renamed):
 
 ```python
 COURSE_REPO_RAW = "https://raw.githubusercontent.com/karim-nadim/ai-control-course/main"
 ```
 
-**2. Open the student notebook in Colab** with this link (works because the repository is public):
+**2. Open a student notebook in Colab** with this link (works because the repository is public; replace the file name for other weeks):
 
 ```
 https://colab.research.google.com/github/karim-nadim/ai-control-course/blob/main/notebooks/week09_gain_scheduling_student.ipynb
@@ -61,7 +61,7 @@ The hot end works the same way (`cs.HotEnd()`, heater command 0–100 %, `dt` = 
 
 ```bash
 pip install pytest nbclient nbformat ipykernel      # only needed on your own computer
-pytest -q                                          # 42 unit tests, about 2 s
+pytest -q                                          # 57 unit tests (simulator + data), about 5 s
 python tools/acceptance_checks.py                  # hot-end and numerical numbers used in the test report
 python tools/build_week09.py --filled              # rebuild both notebooks (+ a filled test copy)
 python tools/test_week09_checks.py                 # blank / filled / wrong-answer tests of the Core checks
@@ -69,8 +69,25 @@ python tools/run_notebook.py notebooks/week09_gain_scheduling_instructor.ipynb -
 python tools/extract_figures.py notebooks/week09_gain_scheduling_instructor.ipynb figures/week09
 ```
 
+Data notebooks (Weeks 3, 5, 6, 8):
+
+```bash
+python course_data.py                              # check the two data files
+python tools/build_week03.py                       # also build_week05.py, build_week06.py, build_week08.py
+python tools/test_data_notebooks.py                # 24 tests: instructor, filled, blank, wrong answers, empty-folder download
+python tools/extract_data_figures.py notebooks/week08_supervisory_control_instructor.ipynb figures/week08
+```
+
 Edit notebook content in `tools/build_week09.py`, not in the `.ipynb` files: the builder writes the student and instructor versions from one source so that they cannot drift apart. Delete `notebooks/_test_week09_student_filled.ipynb` after testing (it contains the solutions).
 
 ## Data
 
-`data/` is empty. Put the files of outline Section 5 there (`data/ai4i2020.csv`, `data/3dprinter.csv`, optional `data/fdm_mendeley/`). Check the Kaggle licence before committing `3dprinter.csv` to a public repository.
+The data notebooks load the datasets with `course_data.py`:
+
+```python
+import course_data as cd
+df = cd.load_ai4i()        # AI4I 2020, simple column names, checked (Weeks 3, 5, 6)
+pr = cd.load_printer()     # 3D-printer data, tension_strenght -> tensile_strength (Week 8)
+```
+
+The loaders look in `data/` and `../data/`; in Colab they download the files from this repository. Run `python course_data.py` to check both files. See `data/README.md` for sources, licences and notes.
